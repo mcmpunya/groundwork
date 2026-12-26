@@ -1,0 +1,305 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+  Groundwork design system.
+  Light is the default; "dim" mode is a reading-lamp dark palette toggled by
+  adding the `dim` class to <html> (persisted in localStorage, applied
+  pre-paint by an inline script in layout.tsx).
+*/
+
+@custom-variant dim (&:where(.dim, .dim *));
+
+/* ---------- raw palette (var names are the product's design tokens) ---------- */
+
+:root {
+  --bg: #faf9f6;
+  --surface: #ffffff;
+  --surface2: #f4f2ec;
+  --text: #26241f;
+  --muted: #6e6a61;
+  --border: #e6e2d8;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-fg: #ffffff;
+  --gold: #d97706;
+  --green: #1a7f37;
+  --red: #cf222e;
+  --code-bg: #f6f4ee;
+  --diff-add-bg: #e6f4ea;
+  --diff-del-bg: #fbeae9;
+  --shadow-card: 0 1px 2px rgb(38 36 31 / 0.04), 0 4px 12px rgb(38 36 31 / 0.04);
+  --shadow-lift: 0 2px 4px rgb(38 36 31 / 0.05), 0 10px 24px rgb(38 36 31 / 0.08);
+  --shadow-pop: 0 8px 40px rgb(38 36 31 / 0.18);
+
+  /* font vars required by the product spec */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+.dim {
+  --bg: #17181c;
+  --surface: #1e2025;
+  --surface2: #26282f;
+  --text: #e8e6e1;
+  --muted: #9b978e;
+  --border: #34363d;
+  --primary: #818cf8;
+  --primary-hover: #a5b4fc;
+  --primary-fg: #14151a;
+  --gold: #e9b44c;
+  --green: #57ab5a;
+  --red: #e5534b;
+  --code-bg: #141519;
+  --diff-add-bg: #1f2e24;
+  --diff-del-bg: #3a2422;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.24), 0 4px 12px rgb(0 0 0 / 0.24);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.28), 0 10px 24px rgb(0 0 0 / 0.36);
+  --shadow-pop: 0 8px 40px rgb(0 0 0 / 0.5);
+}
+
+/* ---------- map tokens into Tailwind's utility namespace ---------- */
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface2);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-gold: var(--gold);
+  --color-green: var(--green);
+  --color-red: var(--red);
+  --color-code-bg: var(--code-bg);
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
+  --shadow-pop: var(--shadow-pop);
+}
+
+/* ---------- base ---------- */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* headings anchor nicely below the sticky nav */
+h1,
+h2,
+h3,
+[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.dim :focus-visible {
+  outline-color: var(--primary);
+}
+
+/* thin scrollbars for console panels, comment threads and long lists */
+.gw-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.gw-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.gw-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
+.gw-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- shared keyframes ---------- */
+
+@keyframes gw-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes gw-card-in {
+  0% {
+    transform: scale(0.86) translateY(10px);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.03) translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes gw-tick-circle {
+  from {
+    stroke-dashoffset: 176;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes gw-tick-check {
+  from {
+    stroke-dashoffset: 44;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes gw-confetti {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx, 0), var(--dy, -80px)) rotate(var(--rot, 180deg));
+    opacity: 0;
+  }
+}
+
+@keyframes gw-pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  75% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+.gw-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gw-pulse-ring 2.2s ease-out infinite;
+}
+
+@keyframes gw-bar-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- token colors for static code blocks ---------- */
+
+.hl-kw {
+  color: #6d28d9;
+}
+.hl-bool {
+  color: var(--gold);
+}
+.hl-str {
+  color: var(--green);
+}
+.hl-num {
+  color: var(--gold);
+}
+.hl-com {
+  color: var(--muted);
+  font-style: italic;
+}
+.hl-fn {
+  color: #0e7490;
+}
+.hl-type {
+  color: #0f766e;
+}
+.hl-txt,
+.hl-punct {
+  color: inherit;
+}
+
+.dim .hl-kw {
+  color: #c4b5fd;
+}
+.dim .hl-fn {
+  color: #67e8f9;
+}
+.dim .hl-type {
+  color: #5eead4;
+}
+
+/* ---------- dim-mode legibility helpers ---------- */
+
+/* level chips keep a readable tint in dim mode */
+.dim .gw-chip-intermediate {
+  color: #a5b4fc;
+  border-color: rgb(165 180 252 / 0.45);
+  background: rgb(99 102 241 / 0.14);
+}
+.dim .gw-chip-advanced {
+  color: #c4b5fd;
+  border-color: rgb(196 181 253 / 0.45);
+  background: rgb(139 92 246 / 0.14);
+}
+.dim .gw-chip-foundations {
+  color: #5eead4;
+  border-color: rgb(94 234 212 / 0.45);
+  background: rgb(20 184 166 / 0.14);
+}
+
+/* ---------- motion safety ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .gw-pulse {
+    animation: none;
+    opacity: 0.5;
+  }
+}
